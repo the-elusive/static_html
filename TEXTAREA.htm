@@ -57,10 +57,10 @@
   }
 
   /* Right: the textarea widget - same width as the others; when open it is as tall
-     as the three left-hand widgets collapsed (3 x collapsed height + 2 gaps) */
+     as the four left-hand widgets collapsed (4 x collapsed height + 3 gaps) */
   :root { interpolate-size: allow-keywords; }   /* lets height animate to/from auto */
   .hl-panel--text {
-    height: calc(3 * (2 * var(--hl-cap) + 2 * var(--hl-border)) + 2 * 1rem);
+    height: calc(4 * (2 * var(--hl-cap) + 2 * var(--hl-border)) + 3 * 1rem);
     display: flex;
     flex-direction: column;
     transition: height var(--hl-speed) ease;
@@ -171,7 +171,86 @@
   /* ---------- Per-widget colour ---------- */
   .hl-panel--red  { --hl-red: rgb(255, 0, 0); }
   .hl-panel--gold  { --hl-red: gold; }
-  .hl-panel--green { --hl-red: rgb(0, 255, 0); }
+  .hl-panel--green { --hl-red: cornflowerblue; }
+  .hl-panel--pw    { --hl-red: rgb(0, 255, 0); }
+
+  /* ---------- Password generator widget (pw-prefixed so it can't clash with the widgets above) ---------- */
+  .pw-content { padding: 0.75rem 1rem 1rem; }
+  .pw-section {
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: var(--hl-border) solid var(--hl-red);
+  }
+  .pw-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .pw-field { margin-bottom: 0.9rem; }
+  .pw-field:last-child { margin-bottom: 0; }
+  .pw-field label {
+    display: block;
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 0.3rem;
+  }
+  .pw-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .pw-table th,
+  .pw-table td {
+    padding: 0.4rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: var(--hl-border) solid var(--hl-red);
+  }
+  .pw-table tr:last-child > * { border-bottom: none; }
+  .pw-table th { font-size: 0.875rem; font-weight: bold; }
+  .pw-table th:first-child,
+  .pw-table td:first-child {
+    width: 6.5rem;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+  .pw-readonly {
+    display: block;
+    width: 100%;
+    font-family: monospace;
+    font-size: 0.95rem;
+    color: #000;
+    background: rgb(200, 200, 200);
+    border: var(--hl-border) solid var(--hl-red);
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    cursor: text;
+  }
+  .pw-readonly:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+  .pw-output { background: #fff; font-weight: bold; font-size: 1.1rem; letter-spacing: 0.04em; }
+  .pw-count { margin: 0.35rem 0 0; font-size: 0.85rem; color: #333; }
+  .pw-select {
+    font: inherit;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #000;
+    background: #fff;
+    border: var(--hl-border) solid var(--hl-red);
+    border-radius: 0.4rem;
+    padding: 0.2rem 0.4rem;
+    cursor: pointer;
+    width: 100%;
+  }
+  .pw-select:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+  .pw-slider-row { display: flex; align-items: center; gap: 0.75rem; }
+  .pw-slider-row input[type="range"] { flex: 1; accent-color: var(--hl-red); cursor: pointer; }
+  .pw-slider-value { flex: none; min-width: 2.5rem; text-align: right; font-family: monospace; font-weight: bold; }
+  .pw-button {
+    font: inherit;
+    font-weight: bold;
+    color: #000;
+    background: #fff;
+    border: var(--hl-border) solid #000;
+    border-radius: 999px;
+    padding: 0.35rem 1.4rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .pw-button:hover { background: cyan; }
+  .pw-button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
   /* ---------- Textarea widget ---------- */
   .hl-text-wrap {
@@ -188,7 +267,7 @@
     font-family: monospace;
     font-size: 0.875rem;
     color: #000;
-    background: rgb(192, 192, 192);
+    background: #dcdcdc;
     border: var(--hl-border) solid var(--hl-red);
     border-radius: 0.4rem;
     padding: 0.4rem 0.5rem;
@@ -378,6 +457,81 @@
             <thead class="hl-columns" id="specialHead"></thead>
             <tbody class="hl-rows" id="specialRows"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <footer class="hl-footer" aria-hidden="true"></footer>
+
+  </section>
+
+  <section class="hl-panel hl-panel--pw" id="pwPanel">
+
+    <header class="hl-header">
+      <h2 class="hl-title">Password generator</h2>
+      <button type="button" class="hl-toggle" aria-expanded="true" aria-controls="pwBody">Collapse</button>
+    </header>
+
+    <div class="hl-body" id="pwBody">
+      <div class="hl-body-inner">
+        <div class="hl-scroll pw-content">
+
+          <div class="pw-section">
+            <table class="pw-table">
+              <thead>
+                <tr><th scope="col">Name</th><th scope="col">Value</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>punc</td>
+                  <td><input type="text" class="pw-readonly" id="pwPunc" readonly aria-label="punc characters"></td>
+                </tr>
+                <tr>
+                  <td>punc_fewer</td>
+                  <td><input type="text" class="pw-readonly" id="pwPuncFewer" readonly aria-label="punc_fewer characters"></td>
+                </tr>
+                <tr>
+                  <td><label for="pwUsePunc">use_punc</label></td>
+                  <td>
+                    <select class="pw-select" id="pwUsePunc">
+                      <option value="punc_fewer" selected>punc_fewer (8 symbols)</option>
+                      <option value="punc">punc (30 symbols)</option>
+                      <option value="none">None (letters and digits only)</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pw-section">
+            <div class="pw-field">
+              <label for="pwMinLen">min_pw_len</label>
+              <div class="pw-slider-row">
+                <input type="range" id="pwMinLen" min="4" max="64" step="1" value="16">
+                <span class="pw-slider-value" id="pwMinLenValue">16</span>
+              </div>
+            </div>
+            <div class="pw-field">
+              <label for="pwMaxLen">max_pw_len</label>
+              <div class="pw-slider-row">
+                <input type="range" id="pwMaxLen" min="4" max="64" step="1" value="20">
+                <span class="pw-slider-value" id="pwMaxLenValue">20</span>
+              </div>
+            </div>
+            <div class="pw-field">
+              <button type="button" class="pw-button" id="pwApply">Apply</button>
+            </div>
+          </div>
+
+          <div class="pw-section">
+            <div class="pw-field">
+              <label for="pwOut">Generated password</label>
+              <input type="text" class="pw-readonly pw-output" id="pwOut" readonly aria-label="Generated password">
+              <p class="pw-count" id="pwCount" aria-live="polite"></p>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -586,6 +740,81 @@
 
     applyLayout(false);                                   // on page load: no animation
     window.addEventListener('resize', () => applyLayout(true));
+  })();
+</script>
+
+<script>
+  (function () {
+    /* Character sets, same as the Excel formula */
+    const LC = 'abcdefghijklmnopqrstuvwxyz';
+    const UC = LC.toUpperCase();
+    const D  = '0123456789';
+    // punc = "!@#$%^&*()_+-=[]{}|;':\" & CHAR(34) & ",./<>?"
+    const PUNC = '!@#$%^&*()_+-=[]{}|;\':\\' + '"' + ',./<>?';
+    const PUNC_FEWER = PUNC.slice(0, 8);               // LEFT(punc, 8)
+    const PUNC_SETS = { punc_fewer: PUNC_FEWER, punc: PUNC, none: '' };
+
+    const $ = id => document.getElementById(id);
+    const usePunc   = $('pwUsePunc');
+    const minRange  = $('pwMinLen');
+    const maxRange  = $('pwMaxLen');
+    const minValue  = $('pwMinLenValue');
+    const maxValue  = $('pwMaxLenValue');
+    const passOut   = $('pwOut');
+    const passCount = $('pwCount');
+
+    $('pwPunc').value = PUNC;
+    $('pwPuncFewer').value = PUNC_FEWER;
+
+    function syncSliderLabels() {
+      minValue.textContent = minRange.value;
+      maxValue.textContent = maxRange.value;
+    }
+    minRange.addEventListener('input', () => {
+      if (+minRange.value > +maxRange.value) maxRange.value = minRange.value;
+      syncSliderLabels();
+    });
+    maxRange.addEventListener('input', () => {
+      if (+maxRange.value < +minRange.value) minRange.value = maxRange.value;
+      syncSliderLabels();
+    });
+
+    /* Uniform random integer in [lo, hi], no modulo bias */
+    function randInt(lo, hi) {
+      const range = hi - lo + 1;
+      const limit = 0x100000000 - (0x100000000 % range);
+      const buf = new Uint32Array(1);
+      let x;
+      do {
+        crypto.getRandomValues(buf);
+        x = buf[0];
+      } while (x >= limit);
+      return lo + (x % range);
+    }
+
+    function generatePassword() {
+      const chars = LC + UC + D + PUNC_SETS[usePunc.value];
+      const length = randInt(+minRange.value, +maxRange.value);   // RANDBETWEEN(min, max)
+      let pw = '';
+      for (let i = 0; i < length; i++) {
+        pw += chars[randInt(0, chars.length - 1)];                // MID(chars, RANDBETWEEN(1, LEN(chars)), 1)
+      }
+      return pw;
+    }
+
+    function apply() {
+      const pw = generatePassword();
+      passOut.value = pw;
+      passCount.textContent = `Length: ${pw.length}`;
+    }
+
+    $('pwApply').addEventListener('click', apply);
+    passOut.addEventListener('focus', () => passOut.select());
+    $('pwPunc').addEventListener('focus', e => e.target.select());
+    $('pwPuncFewer').addEventListener('focus', e => e.target.select());
+
+    syncSliderLabels();
+    apply();
   })();
 </script>
 
